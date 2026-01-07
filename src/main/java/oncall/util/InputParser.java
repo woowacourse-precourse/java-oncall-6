@@ -19,7 +19,7 @@ public class InputParser {
         String[] split = strOnCallAssign.split(",", -1);
         validateLength(split.length); // 길이 검증
 
-        return new OnCallAssignRequest(validateAndGetMonth(split[0]), validateAndGetDayOfWeek(split[1]));
+        return new OnCallAssignRequest(validateAndGetMonth(split[0].trim()), validateAndGetDayOfWeek(split[1].trim()));
     }
 
     private static int validateAndGetMonth(String strMonth) {

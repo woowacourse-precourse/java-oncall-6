@@ -1,17 +1,24 @@
 package oncall;
 
 import oncall.dto.OnCallAssignRequest;
+import oncall.dto.OnCallAssignResponse;
+import oncall.service.OnCallAssignService;
 import oncall.util.InputParser;
 import oncall.view.InputView;
+import oncall.view.OutputView;
 
 import java.util.List;
 
 public class OnCallAssignRunner {
 
     private final InputView inputView;
+    private final OutputView outputView;
+    private final OnCallAssignService onCallAssignService;
 
-    public OnCallAssignRunner(InputView inputView) {
+    public OnCallAssignRunner(InputView inputView, OutputView outputView, OnCallAssignService onCallAssignService) {
         this.inputView = inputView;
+        this.outputView = outputView;
+        this.onCallAssignService = onCallAssignService;
     }
 
     public void run() {
@@ -26,7 +33,11 @@ public class OnCallAssignRunner {
         List<String> weekendWorkers = InputParser.parseWorkers(inputView.readWeekendWorkers());
 
         // 비상 근무표 만들기
+        OnCallAssignResponse onCallAssignResponse = onCallAssignService.makeOnCallAssignTable(
+                onCallAssignRequest.month(), onCallAssignRequest.startDayOfWeek(), weekDayWorkers, weekendWorkers);
 
+        // 비상 근무표 출력
+        outputView.printOnCallTable(onCallAssignResponse);
 
     }
 }
