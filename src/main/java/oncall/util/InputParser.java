@@ -68,7 +68,7 @@ public class InputParser {
         validateWorkerNicknameLength(workerList); // 닉네임길이 검증
         validateWorkerNicknameDuplicate(workerList); // 닉네임 중복 검증
 
-        return null;
+        return workerList;
     }
 
     private static void validateWorkerLength(int size) {
