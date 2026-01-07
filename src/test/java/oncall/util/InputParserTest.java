@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class InputParserTest {
 
     @Test
-    @DisplayName("문자열 형태의 월과 요일을 OnCallAssignDto 형태로 변환한다. ")
+    @DisplayName("문자열 형태의 월과 요일을 OnCallAssignRequest 형태로 변환한다. ")
     public void parseOnCallAssign() throws Exception {
         // given
 

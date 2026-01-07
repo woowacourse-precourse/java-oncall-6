@@ -1,6 +1,6 @@
 package oncall.util;
 
-import oncall.dto.OnCallAssignDto;
+import oncall.dto.OnCallAssignRequest;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -12,14 +12,14 @@ import static oncall.util.ErrorMessage.INVALID_INPUT_FORMAT_ERROR;
 public class InputParser {
 
     /**
-     * 문자열 형태의 월과 요일을 OnCallAssignDto 형태로 변환
+     * 문자열 형태의 월과 요일을 OnCallAssignRequest 형태로 변환
      */
-    public static OnCallAssignDto parseOnCallAssign(String strOnCallAssign) {
+    public static OnCallAssignRequest parseOnCallAssign(String strOnCallAssign) {
 
         String[] split = strOnCallAssign.split(",", -1);
         validateLength(split.length); // 길이 검증
 
-        return new OnCallAssignDto(validateAndGetMonth(split[0]), validateAndGetDayOfWeek(split[1]));
+        return new OnCallAssignRequest(validateAndGetMonth(split[0]), validateAndGetDayOfWeek(split[1]));
     }
 
     private static int validateAndGetMonth(String strMonth) {

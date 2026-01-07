@@ -1,6 +1,6 @@
 package oncall.dto;
 
-public record OnCallAssignDto(
+public record OnCallAssignRequest(
         int month,
         String startDayOfWeek
 ) {
