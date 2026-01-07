@@ -2,10 +2,18 @@ package oncall.util;
 
 import oncall.dto.OnCallAssignDto;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import static oncall.util.ErrorMessage.INVALID_INPUT_FORMAT_ERROR;
 
 public class InputParser {
 
+    /**
+     * 문자열 형태의 월과 요일을 OnCallAssignDto 형태로 변환
+     */
     public static OnCallAssignDto parseOnCallAssign(String strOnCallAssign) {
 
         String[] split = strOnCallAssign.split(",", -1);
@@ -45,5 +53,42 @@ public class InputParser {
             return dayOfWeek;
         }
         throw new IllegalArgumentException(INVALID_INPUT_FORMAT_ERROR.getMessage());
+    }
+
+    /**
+     * 문자열 형태의 근무자 목록을 리스트로 변환한다.
+     */
+    public static List<String> parseWorkers(String strWorkers) {
+
+        List<String> workerList = Arrays.stream(strWorkers.split(",", -1))
+                .map(String::trim)
+                .toList();
+
+        validateWorkerLength(workerList.size()); // 길이 검증
+        validateWorkerNicknameLength(workerList); // 닉네임길이 검증
+        validateWorkerNicknameDuplicate(workerList); // 닉네임 중복 검증
+
+        return null;
+    }
+
+    private static void validateWorkerLength(int size) {
+        if(size < 5 || size > 35) {
+            throw new IllegalArgumentException(INVALID_INPUT_FORMAT_ERROR.getMessage());
+        }
+    }
+
+    private static void validateWorkerNicknameLength(List<String> workerList) {
+        for (String nickname : workerList) {
+            if(nickname.isBlank() || nickname.length() > 5) {
+                throw new IllegalArgumentException(INVALID_INPUT_FORMAT_ERROR.getMessage());
+            }
+        }
+    }
+
+    private static void validateWorkerNicknameDuplicate(List<String> workerList) {
+        Set<String> workerSet = new HashSet<>(workerList);
+        if(workerSet.size() != workerList.size()) {
+            throw new IllegalArgumentException(INVALID_INPUT_FORMAT_ERROR.getMessage());
+        }
     }
 }

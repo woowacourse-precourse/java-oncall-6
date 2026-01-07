@@ -16,5 +16,15 @@ class InputParserTest {
 
         // then
     }
+    
+    @Test
+    @DisplayName("문자열 형태의 근무자 목록을 리스트로 변환한다.")
+    public void parseWorkers() throws Exception {
+        // given
+        
+        // when
+        
+        // then
+    }
 
 }
