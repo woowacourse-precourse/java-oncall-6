@@ -17,10 +17,7 @@ public class HolidayPolicy {
             LocalDate.of(YEAR, 12, 25)
     );
 
-
     public boolean isHoliday(int year, int month, int day) {
         return HOLIDAY_LIST.contains(LocalDate.of(year, month, day));
     }
-
-
 }
