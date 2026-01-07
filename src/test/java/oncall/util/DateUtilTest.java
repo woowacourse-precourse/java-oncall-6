@@ -32,13 +32,14 @@ class DateUtilTest {
         // given
         int year = 2026;
         int month = 1;
-        DayOfWeek dayOfWeek = DayOfWeek.of(1); // 월
 
         // when
-        int startDayWithDayOfWeek = DateUtil.getStartDayWithDayOfWeek(year, month, dayOfWeek);
+        int startDayWithDayOfWeek = DateUtil.getLastDayOfMonth(year, month);
 
         // then
-        assertThat(startDayWithDayOfWeek).isEqualTo(5);
+        assertThat(startDayWithDayOfWeek).isEqualTo(31);
     }
+
+
 
 }
