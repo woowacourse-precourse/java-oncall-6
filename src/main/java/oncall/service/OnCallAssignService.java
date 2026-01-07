@@ -6,15 +6,11 @@ import oncall.dto.OnCallAssignResponse.WorkSchedule;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
-
 import static oncall.util.Constant.YEAR;
-import static oncall.util.ErrorMessage.INVALID_DAY_OF_WEEK_FORMAT_ERROR;
+import static oncall.util.DateUtil.*;
 
 public class OnCallAssignService {
 
@@ -33,7 +29,8 @@ public class OnCallAssignService {
         ArrayList<String> editableWeekendWorkers = new ArrayList<>(weekendWorkers);
 
         // 시작 요일을 통해 시작 날짜 알기
-        int startDay = getStartDay(month, startDayOfWeek);
+
+        int startDay = getStartDayWithDayOfWeek(YEAR, month, parseDayOfWeek(startDayOfWeek));
 
         // 근무 일정 만들기
         List<WorkSchedule> workSchedules = makeWorkScheduleList(month, startDay, editableWeekdayWorkers, editableWeekendWorkers);
@@ -46,7 +43,7 @@ public class OnCallAssignService {
         int weekendCursor = 0; // 현재 배정 예정인 주말 근무자(weekendWorkers의 인덱스)
         List<WorkSchedule> workSchedules = new ArrayList<>();
         // 시작날 부터 해당 월에 마지막 날까지
-        for (int day = startDay; day <= getLastDayOfMonth(month); day++) {
+        for (int day = startDay; day <= getLastDayOfMonth(YEAR, month); day++) {
             // 해당 날짜가 평일인지 휴일인지
             weekDayCursor = addWorkScheduleIfWeekDay(month, day, editableWeekdayWorkers, weekDayCursor, workSchedules); // 평일인 경우
             weekendCursor = addWorkScheduleIfWeekend(month, day, editableWeekendWorkers, weekendCursor, workSchedules); // 휴일인 경우
@@ -91,32 +88,8 @@ public class OnCallAssignService {
                 weekDayCursor & editableWeekdayWorkers.size(), (weekDayCursor + 1) & editableWeekdayWorkers.size());
     }
 
-    private static int getStartDay(int month, String startDayOfWeek) {
-        int lastDayOfMonth = getLastDayOfMonth(month);
-        for (int i = 1; i <= lastDayOfMonth; i++) {
-            DayOfWeek dayOfWeek = LocalDate.of(YEAR, month, i).getDayOfWeek();
-            if(dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.KOREAN).equals(startDayOfWeek)) {
-                return i;
-            }
-        }
-        throw new IllegalArgumentException(INVALID_DAY_OF_WEEK_FORMAT_ERROR.getMessage());
-    }
-
-    private static int getLastDayOfMonth(int month) {
-        return YearMonth.of(YEAR, month).atEndOfMonth().getDayOfMonth();
-    }
-
     private boolean isHoliday(int month, int day) {
-        return holidayPolicy.isHoliday(YEAR, month, day) || isWeekend(month, day);
-    }
-
-    private static boolean isWeekend(int month, int day) {
-        boolean isWeekend = false;
-        int value = LocalDate.of(YEAR, month, day).getDayOfWeek().getValue();
-        if(value == 6 || value == 7) { // 6: 토, 7: 일
-            isWeekend = true;
-        }
-        return isWeekend;
+        return holidayPolicy.isHoliday(YEAR, month, day) || isWeekend(YEAR, month, day);
     }
 
     /**

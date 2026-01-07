@@ -3,6 +3,8 @@ package oncall.util;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.DayOfWeek;
 
@@ -40,6 +42,17 @@ class DateUtilTest {
         assertThat(startDayWithDayOfWeek).isEqualTo(31);
     }
 
+    @ParameterizedTest
+    @CsvSource(value = {
+            "2026,1,10,true",
+            "2026,1,9,false",
+    })
+    @DisplayName("해당 날짜가 주말인지 여부 반환")
+    public void isWeekend(int year, int month, int day, boolean result) throws Exception {
+        // when
+        boolean weekend = DateUtil.isWeekend(year, month, day);
 
-
+        // then
+        assertThat(weekend).isEqualTo(result);
+    }
 }
