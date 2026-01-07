@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.List;
+
+import static oncall.util.ErrorMessage.INVALID_INPUT_FORMAT_ERROR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -55,7 +58,7 @@ class InputParserTest {
         // when // then
         assertThatThrownBy(() -> InputParser.parseOnCallAssign(strOnCallAssign))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage(ErrorMessage.INVALID_INPUT_FORMAT_ERROR.getMessage());
+                .hasMessage(INVALID_INPUT_FORMAT_ERROR.getMessage());
     }
 
     @Test
@@ -67,7 +70,7 @@ class InputParserTest {
         // when // then
         assertThatThrownBy(() -> InputParser.parseOnCallAssign(strOnCallAssign))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage(ErrorMessage.INVALID_INPUT_FORMAT_ERROR.getMessage());
+                .hasMessage(INVALID_INPUT_FORMAT_ERROR.getMessage());
     }
 
     @Test
@@ -79,17 +82,64 @@ class InputParserTest {
         // when // then
         assertThatThrownBy(() -> InputParser.parseOnCallAssign(strOnCallAssign))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage(ErrorMessage.INVALID_INPUT_FORMAT_ERROR.getMessage());
+                .hasMessage(INVALID_INPUT_FORMAT_ERROR.getMessage());
     }
     
     @Test
     @DisplayName("문자열 형태의 근무자 목록을 리스트로 변환한다.")
-    public void parseWorkers() throws Exception {
+    public void parseWorkers_success() throws Exception {
         // given
+        String strWorkers = "준팍,도밥,고니,수아,루루,글로,솔로스타,우코,슬링키,참새,도리";
         
         // when
-        
+        List<String> workers = InputParser.parseWorkers(strWorkers);
+
         // then
+        assertThat(workers).hasSize(11)
+                .containsExactly("준팍", "도밥", "고니", "수아", "루루", "글로", "솔로스타", "우코", "슬링키", "참새", "도리");
     }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+            "준팍,도밥,고니",
+            "준팍,도밥,고니,수아,루루,글로,솔로스타,우코,슬링키,참새,도리,준팍,도밥,고니,수아,루루,글로,솔로스타,우코," +
+                    "슬링키,참새,도리,준팍,도밥,고니,수아,루루,글로,솔로스타,우코,슬링키,참새,도리,준팍,도밥,고니,수아," +
+                    "루루,글로,솔로스타,우코,슬링키,참새,도리"
+    })
+    @DisplayName("근무자가 5~35명이 아니면 에러가 발생한다.")
+    public void parseWorkers_fail1(String strWorkers) throws Exception {
+        // when // then
+        assertThatThrownBy(() -> InputParser.parseWorkers(strWorkers))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(INVALID_INPUT_FORMAT_ERROR.getMessage());
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+            "준팍,도밥,고니,수아,루루, ", // 0자
+            "준팍,도밥,고니,수아,루루,크리스티아누", // 6자
+    })
+    @DisplayName("근무자의 닉네임의 길이가 1자이상 5자이하가 아니면 에러가 발생한다.")
+    public void parseWorkers_fail2(String strWorkers) throws Exception {
+        // when // then
+        assertThatThrownBy(() -> InputParser.parseWorkers(strWorkers))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(INVALID_INPUT_FORMAT_ERROR.getMessage());
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+            "준팍,도밥,고니,수아,루루,고니"
+    })
+    @DisplayName("근무자의 닉네임이 중복되면 에러가 발생한다.")
+    public void parseWorkers_fail3(String strWorkers) throws Exception {
+        // when // then
+        assertThatThrownBy(() -> InputParser.parseWorkers(strWorkers))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(INVALID_INPUT_FORMAT_ERROR.getMessage());
+    }
+
+
+
 
 }
